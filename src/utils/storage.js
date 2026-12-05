@@ -7,6 +7,9 @@
  * - Eski (unversioned) verileri bozmadan geriye dönük uyumlulukla okuma yeteneği
  */
 
+import { Preferences } from '@capacitor/preferences';
+import { isNativePlatform } from './platform.js';
+
 export const STORAGE_VERSION = 1;
 
 /**
@@ -77,7 +80,11 @@ export function setStorageItem(key, value) {
       updatedAt: Date.now(),
       data: value
     };
-    window.localStorage.setItem(key, JSON.stringify(payload));
+    const serialized = JSON.stringify(payload);
+    window.localStorage.setItem(key, serialized);
+    if (isNativePlatform()) {
+      Preferences.set({ key, value: serialized }).catch(() => {});
+    }
     return true;
   } catch (error) {
     console.error(`[storage] "${key}" anahtarı kaydedilirken hata oluştu:`, error);
@@ -95,6 +102,9 @@ export function removeStorageItem(key) {
 
   try {
     window.localStorage.removeItem(key);
+    if (isNativePlatform()) {
+      Preferences.remove({ key }).catch(() => {});
+    }
   } catch (error) {
     console.warn(`[storage] "${key}" silinirken hata oluştu:`, error);
   }
@@ -123,5 +133,29 @@ export function getStorageMetadata(key) {
     return { version: 0, updatedAt: null }; // Eski unversioned veri
   } catch {
     return { version: 0, updatedAt: null };
+  }
+}
+
+/**
+ * Native mobil ortamlarda (iOS/Android) OS'un localStorage'ı temizlemesi durumunda
+ * kalıcı native Preferences deposundaki verileri localStorage önbelleğine geri yükler.
+ */
+export async function hydrateNativeStorage() {
+  if (!isNativePlatform() || !isStorageAvailable()) return;
+
+  try {
+    const { keys } = await Preferences.keys();
+    await Promise.all(
+      keys.map(async (key) => {
+        if (window.localStorage.getItem(key) === null) {
+          const { value } = await Preferences.get({ key });
+          if (value !== null && value !== undefined) {
+            window.localStorage.setItem(key, value);
+          }
+        }
+      })
+    );
+  } catch (error) {
+    console.warn('[storage] Native Preferences senkronizasyonu başarısız:', error);
   }
 }

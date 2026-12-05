@@ -2,6 +2,8 @@ import React from 'react';
 import { Clock, Flame, Utensils, Heart, CheckCircle2, AlertCircle, ShoppingBag } from 'lucide-react';
 import { INGREDIENTS } from '../data/ingredientsData';
 import { analyzeDietaryTags } from '../utils/nutritionCalculator';
+import RecipeCover from './RecipeCover';
+import IngredientThumb from './IngredientThumb';
 
 export default function RecipeCard({ 
   recipe, 
@@ -25,43 +27,52 @@ export default function RecipeCard({
 
   return (
     <div className="recipe-card">
-      <div className="recipe-card-header">
+      <RecipeCover
+        recipe={recipe}
+        className="recipe-card-cover"
+        style={{ minHeight: '132px', cursor: 'pointer' }}
+        onClick={() => onSelect(recipe)}
+      >
         <div className="recipe-emoji-avatar">
-          {recipe.imageEmoji || '🍲'}
+          <IngredientThumb item={{ icon: recipe.imageEmoji || '🍲', name: recipe.title }} size={34} plain />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <span className="recipe-category-pill">
+          {recipe.category}
+        </span>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', position: 'relative', zIndex: 1 }}>
           {recipe.isCustom && (
             <div style={{
-              background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-              color: 'white',
-              fontSize: '0.75rem',
+              background: 'rgba(255, 255, 255, 0.92)',
+              color: '#b45309',
+              fontSize: '0.72rem',
               fontWeight: 800,
-              padding: '3px 8px',
+              padding: '4px 8px',
               borderRadius: 'var(--radius-full)',
               display: 'flex',
               alignItems: 'center',
-              gap: '4px',
-              boxShadow: '0 2px 4px rgba(245, 158, 11, 0.3)'
+              gap: '3px',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.14)'
             }}>
               <span>⭐</span>
-              <span>Sizin Tarifiniz</span>
+              <span>Özel</span>
             </div>
           )}
 
           {isFullyCookable ? (
-            <div className="match-badge full">
+            <div className="match-badge full" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}>
               <CheckCircle2 size={14} />
-              <span>Tüm Malzemeler Var</span>
+              <span>Tam Eşleşme</span>
             </div>
           ) : missingCount <= 2 ? (
-            <div className="match-badge high">
+            <div className="match-badge high" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}>
               <AlertCircle size={14} />
-              <span>{missingCount} Eksik Malzeme</span>
+              <span>{missingCount} Eksik</span>
             </div>
           ) : (
-            <div className="match-badge low">
-              <span>%{matchPercentage} Eşleşme</span>
+            <div className="match-badge" style={{ background: 'rgba(255,255,255,0.9)', color: '#1f1a14' }}>
+              <span>%{matchPercentage}</span>
             </div>
           )}
 
@@ -73,19 +84,19 @@ export default function RecipeCard({
             style={{
               padding: '7px',
               borderRadius: '50%',
-              background: 'var(--bg-tertiary)',
-              border: '1px solid var(--border-color)',
-              color: isFavorite ? '#dc2626' : 'var(--text-muted)',
+              background: 'rgba(255, 255, 255, 0.9)',
+              color: isFavorite ? '#dc2626' : '#5c5246',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.14)'
             }}
             aria-label="Favorilere ekle"
           >
-            <Heart size={18} fill={isFavorite ? '#dc2626' : 'none'} />
+            <Heart size={17} fill={isFavorite ? '#dc2626' : 'none'} />
           </button>
         </div>
-      </div>
+      </RecipeCover>
 
       <div className="recipe-card-body" onClick={() => onSelect(recipe)} style={{ cursor: 'pointer' }}>
         <h3 className="recipe-title">{recipe.title}</h3>
@@ -161,7 +172,7 @@ export default function RecipeCard({
         )}
 
         <button 
-          className="btn btn-secondary btn-sm"
+          className={`btn btn-sm ${isFullyCookable ? 'btn-primary' : 'btn-secondary'}`}
           style={{ width: '100%', marginTop: 'auto', fontWeight: 700 }}
           onClick={() => onSelect(recipe)}
         >

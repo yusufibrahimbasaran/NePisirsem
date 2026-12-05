@@ -1,0 +1,20 @@
+{
+  "appId": "com.nepisirsem.app",
+  "appName": "Ne Pişirsem?",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "backgroundColor": "#e0533c",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DEFAULT",
+      "backgroundColor": "#e0533c"
+    }
+  }
+}

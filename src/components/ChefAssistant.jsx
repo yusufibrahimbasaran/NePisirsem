@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Wand2, Clock, Flame, Utensils, CookingPot, Lightbulb } from 'lucide-react';
 import { generateChefSuggestion } from '../utils/aiChefAssistant';
 import { INGREDIENTS } from '../data/ingredientsData';
+import IngredientThumb from './IngredientThumb';
+import { triggerHapticImpact, triggerHapticNotification } from '../utils/haptics';
 
 export default function ChefAssistant({ selectedIngredientIds, onSelectRecipe: _onSelectRecipe }) {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -13,6 +15,7 @@ export default function ChefAssistant({ selectedIngredientIds, onSelectRecipe: _
 
   const handleGenerate = () => {
     if (selectedIngredientObjects.length === 0) return;
+    triggerHapticImpact();
     setIsGenerating(true);
     setCustomSuggestion(null);
 
@@ -20,6 +23,7 @@ export default function ChefAssistant({ selectedIngredientIds, onSelectRecipe: _
       const generated = generateChefSuggestion(selectedIngredientObjects);
       setCustomSuggestion(generated);
       setIsGenerating(false);
+      triggerHapticNotification();
     }, 1000);
   };
 
@@ -83,7 +87,7 @@ export default function ChefAssistant({ selectedIngredientIds, onSelectRecipe: _
                   gap: '0.35rem'
                 }}
               >
-                <span>{item.icon}</span>
+                <IngredientThumb item={item} size={20} />
                 <span>{item.name}</span>
               </div>
             ))}

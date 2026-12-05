@@ -30,14 +30,15 @@ export default function RecipeListSection({
 
   const categories = [
     { id: 'all', name: 'Tümü' },
-    { id: 'Pratik & Kahvaltı', name: '🍳 Pratik & Kahvaltı' },
-    { id: 'Ana Yemekler', name: '🍲 Ana Yemekler' },
     { id: 'Çorbalar', name: '🥣 Çorbalar' },
-    { id: 'Makarna & Hamur', name: '🍝 Makarna & Hamur' },
-    { id: 'Pilav & Yan Lezzet', name: '🍚 Pilav & Yan Lezzet' },
-    { id: 'Zeytinyağlı & Sebze', name: '🥒 Zeytinyağlı & Sebze' },
-    { id: 'Salata & Meze', name: '🥗 Salata & Meze' },
-    { id: 'Tatlı & İkram', name: '🍮 Tatlı & İkram' }
+    { id: 'Etli ve Tavuklu Ana Yemekler', name: '🍲 Et & Tavuk Yemekleri' },
+    { id: 'Sebze ve Zeytinyağlı Yemekler', name: '🥬 Sebze & Zeytinyağlı' },
+    { id: 'Dolmalar, Sarmalar, Kebaplar ve Köfteler', name: '🍢 Dolma, Kebap & Köfte' },
+    { id: 'Hamur İşleri ve Börekler', name: '🥐 Hamur İşleri & Börek' },
+    { id: 'Pilavlar ve Makarna Yemekleri', name: '🍚 Pilav & Makarna' },
+    { id: 'Kahvaltılıklar', name: '🍳 Kahvaltılıklar' },
+    { id: 'Tatlılar', name: '🍮 Tatlılar' },
+    { id: 'Salatalar ve Mezeler', name: '🥗 Salata & Mezeler' }
   ];
 
   const filteredRecipes = useMemo(() => {

@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { Dices, Sparkles, ChefHat, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { ImpactStyle } from '@capacitor/haptics';
+import { triggerHapticImpact, triggerHapticNotification } from '../utils/haptics';
+import RecipeCover from './RecipeCover';
+import IngredientThumb from './IngredientThumb';
 
 export default function WheelOfFood({ recipes, cookableRecipes, onSelectRecipe }) {
   const [useOnlyCookable, setUseOnlyCookable] = useState(cookableRecipes.length > 0);
@@ -13,6 +17,7 @@ export default function WheelOfFood({ recipes, cookableRecipes, onSelectRecipe }
   const handleSpin = () => {
     if (isSpinning || pool.length === 0) return;
 
+    triggerHapticImpact(ImpactStyle.Medium);
     setIsSpinning(true);
     setSelectedWinner(null);
 
@@ -27,6 +32,7 @@ export default function WheelOfFood({ recipes, cookableRecipes, onSelectRecipe }
       const winner = pool[randomIndex];
       setSelectedWinner(winner);
       setIsSpinning(false);
+      triggerHapticNotification();
 
       try {
         confetti({
@@ -143,34 +149,68 @@ export default function WheelOfFood({ recipes, cookableRecipes, onSelectRecipe }
         <div style={{
           width: '100%',
           background: 'var(--bg-secondary)',
-          border: '2px solid var(--primary)',
+          border: '1px solid var(--border-color)',
           borderRadius: 'var(--radius-xl)',
-          padding: '1.35rem',
+          overflow: 'hidden',
           boxShadow: 'var(--shadow-lg)',
           textAlign: 'center',
           animation: 'slideUp 0.25s ease'
         }}>
-          <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '0.25rem' }}>
-            🎉 Günün Seçilen Yemeği!
-          </div>
-          <div style={{ fontSize: '2.75rem', margin: '0.35rem 0' }}>
-            {selectedWinner.imageEmoji || '🍲'}
-          </div>
-          <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-            {selectedWinner.title}
-          </h3>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', margin: '0.4rem 0 1.15rem 0' }}>
-            {selectedWinner.description}
-          </p>
-
-          <button
-            className="btn btn-primary"
-            style={{ width: '100%' }}
-            onClick={() => onSelectRecipe(selectedWinner)}
+          <RecipeCover
+            recipe={selectedWinner}
+            style={{
+              padding: '1.25rem',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '0.5rem'
+            }}
           >
-            <span>Tarifi Gör ve Pişir</span>
-            <ArrowRight size={18} />
-          </button>
+            <span style={{
+              fontSize: '0.78rem',
+              fontWeight: 800,
+              color: 'white',
+              background: 'rgba(0,0,0,0.28)',
+              padding: '3px 10px',
+              borderRadius: '999px',
+              position: 'relative',
+              zIndex: 1
+            }}>
+              🎉 Günün Seçilen Yemeği
+            </span>
+            <div style={{
+              width: '68px',
+              height: '68px',
+              borderRadius: '20px',
+              background: 'rgba(255,255,255,0.94)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 8px 20px rgba(0,0,0,0.2)',
+              position: 'relative',
+              zIndex: 1
+            }}>
+              <IngredientThumb item={{ icon: selectedWinner.imageEmoji || '🍲', name: selectedWinner.title }} size={42} plain />
+            </div>
+          </RecipeCover>
+
+          <div style={{ padding: '1.2rem' }}>
+            <h3 style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+              {selectedWinner.title}
+            </h3>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', margin: '0.4rem 0 1.1rem 0' }}>
+              {selectedWinner.description}
+            </p>
+
+            <button
+              className="btn btn-primary"
+              style={{ width: '100%' }}
+              onClick={() => onSelectRecipe(selectedWinner)}
+            >
+              <span>Tarifi Gör ve Pişir</span>
+              <ArrowRight size={18} />
+            </button>
+          </div>
         </div>
       )}
     </div>

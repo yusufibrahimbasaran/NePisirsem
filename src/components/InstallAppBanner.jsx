@@ -1,36 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { Download, X, Sparkles } from 'lucide-react';
 import { getStorageItem, setStorageItem } from '../utils/storage';
+import { isNativePlatform } from '../utils/platform';
+
+function isIosSafariDevice() {
+  if (typeof window === 'undefined') return false;
+  const userAgent = window.navigator.userAgent.toLowerCase();
+  const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
+  const isSafari = /safari/.test(userAgent) && !/chrome|crios|fxios/.test(userAgent);
+  return isIosDevice && isSafari;
+}
+
+function isRecentlyDismissed() {
+  const dismissed = getStorageItem('nepisirsem_install_dismissed', null);
+  return Boolean(dismissed && Date.now() - parseInt(dismissed, 10) < 1000 * 60 * 60 * 24 * 3);
+}
 
 export default function InstallAppBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [showBanner, setShowBanner] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
+  const [isIOS] = useState(() => isIosSafariDevice());
   const [installed, setInstalled] = useState(() => 
     typeof window !== 'undefined' && Boolean(
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || 
       window.navigator?.standalone
     )
   );
+  const [showBanner, setShowBanner] = useState(() => 
+    !isNativePlatform() && !installed && !isRecentlyDismissed() && isIosSafariDevice()
+  );
 
   useEffect(() => {
-    if (installed) return;
-
-    // Check if dismissed recently
-    const dismissed = getStorageItem('nepisirsem_install_dismissed', null);
-    if (dismissed && Date.now() - parseInt(dismissed, 10) < 1000 * 60 * 60 * 24 * 3) {
-      // Dismissed within last 3 days
-      return;
-    }
-
-    // Detect iOS Safari
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
-    const isSafari = /safari/.test(userAgent) && !/chrome|crios|fxios/.test(userAgent);
-    if (isIosDevice && isSafari) {
-      setIsIOS(true);
-      setShowBanner(true);
-    }
+    if (isNativePlatform() || installed || isRecentlyDismissed()) return;
 
     // Listen for beforeinstallprompt event (Android / Chrome / Edge)
     const handleBeforeInstallPrompt = (e) => {
@@ -39,16 +39,18 @@ export default function InstallAppBanner() {
       setShowBanner(true);
     };
 
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-
-    window.addEventListener('appinstalled', () => {
+    const handleAppInstalled = () => {
       setInstalled(true);
       setShowBanner(false);
       setDeferredPrompt(null);
-    });
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
     };
   }, [installed]);
 
@@ -69,7 +71,7 @@ export default function InstallAppBanner() {
     setStorageItem('nepisirsem_install_dismissed', Date.now().toString());
   };
 
-  if (!showBanner || installed) return null;
+  if (isNativePlatform() || !showBanner || installed) return null;
 
   return (
     <div className="install-pwa-banner">

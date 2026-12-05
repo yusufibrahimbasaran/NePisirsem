@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { RefreshCw, X, Sparkles } from 'lucide-react';
+import { isNativePlatform } from '../utils/platform';
 
 export default function UpdateNotification() {
   const [showUpdate, setShowUpdate] = useState(false);
@@ -7,6 +8,7 @@ export default function UpdateNotification() {
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
+    if (isNativePlatform()) return;
     // Service worker update event listener
     const handleUpdateAvailable = (event) => {
       const registration = event.detail;

@@ -116,4 +116,20 @@ describe('nutritionCalculator - analyzeAllergens & analyzeDietaryTags', () => {
     expect(conflicts).toContain('Gluten içeriyor');
     expect(conflicts).toContain('Süt / Laktoz içeriyor');
   });
+
+  it('yeni 331 malzeme listesindeki türev alerjenleri (tam_bugday_unu, ezine_peyniri, findik, cipura) tespit etmeli', () => {
+    const newIngRecipe = {
+      requiredIngredients: [
+        { id: 'tam_bugday_unu', amount: '1 su bardağı' },
+        { id: 'ezine_peyniri', amount: '100g' },
+        { id: 'findik', amount: '50g' },
+        { id: 'cipura', amount: '200g' }
+      ]
+    };
+    const allergenIds = analyzeAllergens(newIngRecipe).map(a => a.id);
+    expect(allergenIds).toContain('gluten');
+    expect(allergenIds).toContain('dairy');
+    expect(allergenIds).toContain('nuts');
+    expect(allergenIds).toContain('seafood');
+  });
 });

@@ -19,12 +19,15 @@ import {
 } from 'lucide-react';
 import { INGREDIENTS } from '../data/ingredientsData';
 import { scaleAmount } from '../utils/portionScaler';
+import { expandEquivalentIngredients } from '../utils/recipeMatcher';
 import { 
   calculateMacros, 
   analyzeAllergens, 
   analyzeDietaryTags, 
   checkUserDietaryConflict 
 } from '../utils/nutritionCalculator';
+import RecipeCover from './RecipeCover';
+import IngredientThumb from './IngredientThumb';
 
 export default function RecipeDetailModal({ 
   recipe, 
@@ -122,7 +125,7 @@ export default function RecipeDetailModal({
     return INGREDIENTS.find(i => i.id === id) || { name: id, icon: '🥘' };
   };
 
-  const selectedSet = new Set(selectedIngredientIds);
+  const selectedSet = expandEquivalentIngredients(selectedIngredientIds);
   const missingItems = recipe.requiredIngredients.filter(req => !selectedSet.has(req.id));
 
   // Handler to add missing ingredients with current scaled portions
@@ -137,24 +140,27 @@ export default function RecipeDetailModal({
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        {/* Warm Cozy Header */}
-        <div style={{ 
-          position: 'relative', 
-          background: 'var(--primary)', 
-          color: 'white', 
-          padding: '1.75rem 1.5rem 1.25rem 1.5rem',
-          borderRadius: 'var(--radius-xl) var(--radius-xl) 0 0'
-        }}>
+        {/* Visual Culinary Cover Header */}
+        <RecipeCover
+          recipe={recipe}
+          style={{
+            color: 'white',
+            padding: '2rem 1.5rem 1.35rem 1.5rem',
+            borderRadius: 'var(--radius-xl) var(--radius-xl) 0 0'
+          }}
+        >
           <button 
             onClick={onClose}
             style={{ 
               position: 'absolute', 
               top: '1rem', 
               right: '1rem', 
-              background: 'rgba(0,0,0,0.2)', 
+              zIndex: 2,
+              background: 'rgba(0,0,0,0.42)',
+              backdropFilter: 'blur(6px)',
               color: 'white', 
-              width: '34px', 
-              height: '34px', 
+              width: '36px', 
+              height: '36px', 
               borderRadius: '50%', 
               display: 'flex', 
               alignItems: 'center', 
@@ -165,11 +171,23 @@ export default function RecipeDetailModal({
             <X size={20} />
           </button>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.5rem' }}>
-            <span style={{ fontSize: '2.75rem' }}>{recipe.imageEmoji || '🍲'}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.5rem', position: 'relative', zIndex: 1 }}>
+            <span style={{
+              width: '56px',
+              height: '56px',
+              borderRadius: '18px',
+              background: 'rgba(255,255,255,0.92)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 6px 16px rgba(0,0,0,0.22)',
+              flexShrink: 0
+            }}>
+              <IngredientThumb item={{ icon: recipe.imageEmoji || '🍲', name: recipe.title }} size={34} plain />
+            </span>
             <div style={{ flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.825rem', opacity: 0.9, fontWeight: 600 }}>
+                <span style={{ fontSize: '0.825rem', opacity: 0.95, fontWeight: 700, textShadow: '0 1px 4px rgba(0,0,0,0.45)' }}>
                   {recipe.category} • {recipe.cuisine}
                 </span>
                 {recipe.isCustom && (
@@ -189,7 +207,7 @@ export default function RecipeDetailModal({
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem', marginTop: '0.85rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem', marginTop: '0.85rem', position: 'relative', zIndex: 1 }}>
             <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
               <div style={{ background: 'rgba(255,255,255,0.2)', padding: '4px 10px', borderRadius: '999px', fontSize: '0.825rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <Clock size={14} />
@@ -258,7 +276,7 @@ export default function RecipeDetailModal({
               </div>
             )}
           </div>
-        </div>
+        </RecipeCover>
 
         {/* Dynamic Portion Calculator Bar */}
         <div style={{
@@ -447,8 +465,8 @@ export default function RecipeDetailModal({
                           border: hasIt ? '1.5px solid var(--success)' : '1px solid var(--border-color)'
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <span style={{ fontSize: '1.25rem' }}>{info.icon}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                          <IngredientThumb item={info} size={24} />
                           <span style={{ fontWeight: 700, fontSize: '0.925rem', color: 'var(--text-primary)' }}>
                             {info.name}
                           </span>
@@ -588,31 +606,48 @@ export default function RecipeDetailModal({
                   </span>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem', textAlign: 'center' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem', textAlign: 'center', marginBottom: '0.75rem' }}>
                   <div style={{ background: 'var(--bg-tertiary)', padding: '0.65rem 0.4rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>🥩 Protein</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Protein</div>
                     <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#3b82f6', marginTop: '2px' }}>{macros.perServing.protein}g</div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Toplam {macros.totalScaled.protein}g</div>
                   </div>
 
                   <div style={{ background: 'var(--bg-tertiary)', padding: '0.65rem 0.4rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>🌾 Karb</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Karb</div>
                     <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#f59e0b', marginTop: '2px' }}>{macros.perServing.carbs}g</div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Toplam {macros.totalScaled.carbs}g</div>
                   </div>
 
                   <div style={{ background: 'var(--bg-tertiary)', padding: '0.65rem 0.4rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>🥑 Yağ</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Yağ</div>
                     <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#10b981', marginTop: '2px' }}>{macros.perServing.fat}g</div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Toplam {macros.totalScaled.fat}g</div>
                   </div>
 
                   <div style={{ background: 'var(--bg-tertiary)', padding: '0.65rem 0.4rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>🥦 Lif</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 700 }}>Lif</div>
                     <div style={{ fontSize: '1.1rem', fontWeight: 800, color: '#059669', marginTop: '2px' }}>{macros.perServing.fiber}g</div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>Toplam {macros.totalScaled.fiber}g</div>
                   </div>
                 </div>
+
+                {/* Stacked Macro Distribution Bar */}
+                {(() => {
+                  const totalMacroGrams = Math.max(1, macros.perServing.protein + macros.perServing.carbs + macros.perServing.fat + macros.perServing.fiber);
+                  const pPct = (macros.perServing.protein / totalMacroGrams) * 100;
+                  const cPct = (macros.perServing.carbs / totalMacroGrams) * 100;
+                  const fPct = (macros.perServing.fat / totalMacroGrams) * 100;
+                  const fibPct = (macros.perServing.fiber / totalMacroGrams) * 100;
+                  return (
+                    <div style={{ display: 'flex', height: '8px', borderRadius: '999px', overflow: 'hidden', background: 'var(--bg-tertiary)', gap: '2px' }}>
+                      <div style={{ width: `${pPct}%`, background: '#3b82f6', borderRadius: '999px' }} title={`Protein: ${macros.perServing.protein}g`} />
+                      <div style={{ width: `${cPct}%`, background: '#f59e0b', borderRadius: '999px' }} title={`Karbonhidrat: ${macros.perServing.carbs}g`} />
+                      <div style={{ width: `${fPct}%`, background: '#10b981', borderRadius: '999px' }} title={`Yağ: ${macros.perServing.fat}g`} />
+                      <div style={{ width: `${fibPct}%`, background: '#059669', borderRadius: '999px' }} title={`Lif: ${macros.perServing.fiber}g`} />
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Allergen & Dietary Tags Box */}

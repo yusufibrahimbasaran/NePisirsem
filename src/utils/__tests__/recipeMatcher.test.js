@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateRecipeMatch, sortAndFilterRecipes } from '../recipeMatcher';
+import { calculateRecipeMatch, sortAndFilterRecipes, expandEquivalentIngredients } from '../recipeMatcher';
 
 describe('recipeMatcher - calculateRecipeMatch', () => {
   const sampleRecipe = {
@@ -133,5 +133,32 @@ describe('recipeMatcher - sortAndFilterRecipes', () => {
     const sorted = sortAndFilterRecipes(recipes, ['yumurta']);
     expect(sorted[0].id).toBe('r1'); // %100
     expect(sorted[1].id).toBe('r2'); // %50
+  });
+
+  it('eşdeğerlik motoru: türev malzemeler (baldo_pirinc, tam_yagli_sut, ev_yogurdu) ana tarifle tam eşleşmeli', () => {
+    const sutlacLike = {
+      id: 'sutlac-test',
+      title: 'Sütlaç',
+      requiredIngredients: [
+        { id: 'sut', amount: '1 litre' },
+        { id: 'pirinc', amount: '1 çay bardağı' },
+        { id: 'seker', amount: '1 su bardağı' }
+      ],
+      optionalIngredients: []
+    };
+
+    const expanded = expandEquivalentIngredients(['tam_yagli_sut', 'baldo_pirinc']);
+    expect(expanded.has('sut')).toBe(true);
+    expect(expanded.has('pirinc')).toBe(true);
+
+    const match = calculateRecipeMatch(sutlacLike, ['tam_yagli_sut', 'baldo_pirinc', 'pudra_sekeri']);
+    expect(match.isFullyCookable).toBe(true);
+    expect(match.missingCount).toBe(0);
+    expect(match.matchPercentage).toBe(100);
+  });
+
+  it('arama kutusu Türkçe malzeme adıyla (ör. "dana kıyma") tarifleri bulabilmeli', () => {
+    const found = sortAndFilterRecipes(recipes, [], { searchQuery: 'dana kıyma' });
+    expect(found.map(r => r.id)).toEqual(['r3']);
   });
 });

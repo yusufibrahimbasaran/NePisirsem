@@ -21,27 +21,49 @@ export const ALLERGEN_TYPES = [
 
 // Malzeme ID'lerine göre alerjen ve diyet eşlemeleri
 const GLUTEN_INGREDIENTS = new Set([
-  'un', 'makarna', 'ekmek', 'yufka', 'bulgur', 'sehriye', 'eriste', 'lavas', 'galeta_unu', 'irmik', 'kuskus'
+  'un', 'tam_bugday_unu', 'kepekli_un', 'makarna', 'spagetti', 'lazanya_yapragi',
+  'ekmek', 'bayat_ekmek', 'yufka', 'baklavalik_yufka', 'boreklik_yufka', 'milfoy_hamuru',
+  'bulgur', 'pilavlik_bulgur', 'koftelik_bulgur', 'ince_bulgur', 'iri_bulgur', 'firik_bulguru', 'siyez_bulguru',
+  'bugday', 'asurelik_bugday', 'dovme', 'sehriye', 'tel_sehriye', 'yildiz_sehriye', 'eriste',
+  'lavas', 'galeta_unu', 'ekmek_kirintisi', 'irmik', 'kuskus', 'biskuvi', 'kadayif', 'gullac',
+  'bugday_nisastasi', 'kemalpasa_tatlisi', 'sambali_irmik_karisimi'
 ]);
 
 const DAIRY_INGREDIENTS = new Set([
-  'sut', 'yogurt', 'kasar_peyniri', 'beyaz_peynir', 'tereyagi', 'krema', 'lor_peyniri', 'parmesan', 'mozzarella', 'labne', 'tulum_peyniri', 'cedar'
+  'sut', 'tam_yagli_sut', 'yogurt', 'suzme_yogurt', 'ev_yogurdu', 'ayran', 'kefir',
+  'kasar_peyniri', 'eski_kasar', 'beyaz_peynir', 'ezine_peyniri', 'tereyagi', 'tuzsuz_tereyagi',
+  'krema', 'krema_sivi', 'lor_peyniri', 'cokelek', 'parmesan', 'parmesan_peyniri',
+  'mozzarella', 'mozzarella_peyniri', 'labne', 'krem_peynir', 'tulum_peyniri', 'mihalic_peyniri',
+  'cedar', 'dil_peyniri', 'cecil_peyniri', 'orgu_peyniri', 'keci_peyniri', 'koyun_peyniri', 'gravyer_peyniri',
+  'kaymak', 'sutlu_cikolata', 'beyaz_cikolata'
 ]);
 
 const MEAT_INGREDIENTS = new Set([
-  'kiyma', 'tavuk_gogsu', 'tavuk_but', 'kusbasi_et', 'biftek', 'sucuk', 'sosis', 'pastirma', 'ton_baligi', 'somon', 'levrek', 'karides'
+  'kiyma', 'kuzu_kiyma', 'kusbasi_et', 'dana_kusbasi_yagsiz', 'dana_haslamalik_et', 'dana_incik',
+  'dana_kaburga', 'dana_dos', 'dana_antrikot', 'biftek', 'dana_kavurma', 'kuzu_kavurma',
+  'kuzu_kusbasi', 'kuzu_pirzola', 'kuzu_kol', 'kuzu_incik', 'kuzu_kaburga',
+  'tavuk_gogsu', 'tavuk_but', 'tavuk_baget', 'tavuk_kanat', 'tavuk_pirzola', 'tavuk_kalca', 'butun_tavuk', 'tavuk_cigeri',
+  'hindi_gogsu', 'hindi_but', 'sucuk', 'sosis', 'salam', 'pastirma', 'fume_et',
+  'ciger', 'iskembe', 'et_suyu', 'tavuk_suyu',
+  'ton_baligi', 'somon', 'levrek', 'cipura', 'alabalik', 'uskumru', 'sardalya', 'palamut', 'mezgit',
+  'karides', 'kalamar', 'midye', 'hamsi'
 ]);
 
 const SEAFOOD_INGREDIENTS = new Set([
-  'ton_baligi', 'somon', 'levrek', 'karides'
+  'ton_baligi', 'somon', 'levrek', 'cipura', 'alabalik', 'uskumru', 'sardalya', 'palamut', 'mezgit',
+  'karides', 'kalamar', 'midye', 'hamsi'
 ]);
 
 const NUT_INGREDIENTS = new Set([
-  'ceviz', 'cam_fistigi'
+  'ceviz', 'findik', 'badem', 'antep_fistigi', 'yer_fistigi', 'kaju', 'cam_fistigi', 'findik_ezmesi'
 ]);
 
 const SESAME_INGREDIENTS = new Set([
-  'tahin', 'susam'
+  'tahin', 'susam', 'susam_yagi'
+]);
+
+const EGG_INGREDIENTS = new Set([
+  'yumurta', 'bildircin_yumurtasi', 'mayonez'
 ]);
 
 /**
@@ -65,7 +87,7 @@ export function analyzeAllergens(recipe) {
     allergens.push({ id: 'dairy', name: 'Süt & Laktoz İçerir', icon: '🥛' });
   }
 
-  if (allIngIds.includes('yumurta')) {
+  if (allIngIds.some(id => EGG_INGREDIENTS.has(id))) {
     allergens.push({ id: 'egg', name: 'Yumurta İçerir', icon: '🥚' });
   }
 
@@ -99,7 +121,7 @@ export function analyzeDietaryTags(recipe) {
 
   const hasMeat = allIngIds.some(id => MEAT_INGREDIENTS.has(id));
   const hasDairy = allIngIds.some(id => DAIRY_INGREDIENTS.has(id));
-  const hasEgg = allIngIds.includes('yumurta');
+  const hasEgg = allIngIds.some(id => EGG_INGREDIENTS.has(id));
   const hasGluten = allIngIds.some(id => GLUTEN_INGREDIENTS.has(id));
 
   // Vejetaryen

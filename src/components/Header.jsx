@@ -16,7 +16,7 @@ export default function Header({
       <div className="header-content">
         <div 
           className="brand-logo" 
-          style={{ cursor: 'pointer' }}
+          style={{ cursor: 'pointer', flexShrink: 0 }}
           onClick={() => setActiveTab('pantry')}
         >
           <div className="brand-badge-wrapper">
@@ -32,15 +32,15 @@ export default function Header({
               }}
             />
             <div className="brand-badge fallback-badge" style={{ display: 'none' }}>
-              <ChefHat size={22} />
+              <ChefHat size={20} />
             </div>
           </div>
-          <div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 800, letterSpacing: '-0.3px', color: 'var(--text-primary)' }}>
+          <div style={{ minWidth: 0 }}>
+            <div className="brand-title">
               Ne Pişirsem<span style={{ color: 'var(--primary)' }}>?</span>
             </div>
-            <div style={{ fontSize: '0.725rem', color: 'var(--text-secondary)', fontWeight: 500, marginTop: '-2px' }}>
-              Evdeki Malzemelerle Pratik Yemekler
+            <div className="brand-subtitle">
+              Akıllı Dolap & Tarif Asistanı
             </div>
           </div>
         </div>
@@ -97,35 +97,24 @@ export default function Header({
           </button>
         </nav>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
           {/* User Profile / Login Pill */}
           <button
             onClick={onOpenAuth}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              padding: '0.4rem 0.85rem',
-              borderRadius: 'var(--radius-full)',
-              background: 'var(--bg-tertiary)',
-              border: '1.5px solid var(--border-color)',
-              color: 'var(--text-primary)',
-              fontWeight: 700,
-              fontSize: '0.85rem',
-              cursor: 'pointer'
-            }}
+            className={`header-auth-btn ${currentUser ? 'logged-in' : ''}`}
+            title={currentUser ? `${currentUser.name} (${currentUser.role})` : 'Giriş Yap veya Yeni Hesap Oluştur'}
           >
             {currentUser ? (
               <>
-                <span style={{ fontSize: '1.15rem' }}>{currentUser.avatar}</span>
-                <span style={{ maxWidth: '110px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: '1.05rem', lineHeight: 1 }}>{currentUser.avatar}</span>
+                <span className="header-auth-name">
                   {currentUser.name}
                 </span>
               </>
             ) : (
               <>
-                <User size={16} />
-                <span>Giriş Yap</span>
+                <User size={15} />
+                <span className="header-auth-label-full">Giriş Yap</span>
               </>
             )}
           </button>
@@ -135,8 +124,9 @@ export default function Header({
             onClick={toggleTheme} 
             title={theme === 'dark' ? 'Açık Mod' : 'Karanlık Mod'}
             aria-label="Tema Değiştir"
+            style={{ width: '38px', height: '38px', borderRadius: '12px' }}
           >
-            {theme === 'dark' ? <Sun size={19} color="#f59e0b" /> : <Moon size={19} />}
+            {theme === 'dark' ? <Sun size={18} color="#f59e0b" /> : <Moon size={18} />}
           </button>
         </div>
       </div>

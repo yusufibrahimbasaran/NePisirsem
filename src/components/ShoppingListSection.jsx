@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Plus, Trash2, Check, Share2 } from 'lucide-react';
+import { shareText } from '../utils/nativeShare';
 
 export default function ShoppingListSection({ 
   shoppingList, 
@@ -36,16 +37,14 @@ export default function ShoppingListSection({
     window.open(url, '_blank');
   };
 
-  const handleCopyList = () => {
+  const handleShareList = async () => {
     if (shoppingList.length === 0) return;
     const text = generateShareText();
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }).catch(() => {});
-    } else {
+    const result = await shareText({
+      title: 'Ne Pişirsem? - Pazar Listesi',
+      text
+    });
+    if (result === 'copied' || result === 'shared') {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -102,12 +101,37 @@ export default function ShoppingListSection({
         </button>
       </form>
 
-      {/* List Action Bar */}
+      {/* List Progress & Action Bar */}
       {shoppingList.length > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
-            Toplam {shoppingList.length} ürün ({completedCount} alındı)
-          </span>
+        <div style={{
+          background: 'var(--bg-secondary)',
+          border: '1px solid var(--border-color)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '0.9rem 1rem',
+          boxShadow: 'var(--shadow-sm)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.65rem'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 800 }}>
+              Toplam {shoppingList.length} ürün ({completedCount} alındı)
+            </span>
+            <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--success)' }}>
+              %{Math.round((completedCount / shoppingList.length) * 100)} Tamamlandı
+            </span>
+          </div>
+
+          <div style={{ height: '7px', borderRadius: '999px', background: 'var(--bg-tertiary)', overflow: 'hidden' }}>
+            <div style={{
+              width: `${Math.round((completedCount / shoppingList.length) * 100)}%`,
+              height: '100%',
+              background: 'linear-gradient(90deg, var(--success) 0%, #4ea174 100%)',
+              borderRadius: '999px',
+              transition: 'width 0.25s ease'
+            }} />
+          </div>
+
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
             <button
               onClick={handleShareWhatsAppDirect}
@@ -127,12 +151,12 @@ export default function ShoppingListSection({
             </button>
 
             <button
-              onClick={handleCopyList}
+              onClick={handleShareList}
               className="btn btn-outline btn-sm"
               style={{ fontSize: '0.825rem', fontWeight: 700 }}
             >
               <Share2 size={14} />
-              <span>{copied ? 'Kopyalandı! ✔' : 'Kopyala'}</span>
+              <span>{copied ? 'Paylaşıldı! ✔' : 'Paylaş'}</span>
             </button>
 
             {completedCount > 0 && (

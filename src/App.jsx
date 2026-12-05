@@ -7,12 +7,16 @@ import ChefAssistant from './components/ChefAssistant';
 import ShoppingListSection from './components/ShoppingListSection';
 import RecipeDetailModal from './components/RecipeDetailModal';
 import AuthModal from './components/AuthModal';
+import OnboardingModal from './components/OnboardingModal';
 import InstallAppBanner from './components/InstallAppBanner';
 import UpdateNotification from './components/UpdateNotification';
 import { INGREDIENTS } from './data/ingredientsData';
 import { calculateRecipeMatch } from './utils/recipeMatcher';
 import { getCurrentUser, setCurrentUser as setStoredCurrentUser, getStoredUsers, saveStoredUsers } from './utils/authManager';
 import { getStorageItem, setStorageItem } from './utils/storage';
+import { registerNativeBackButton, syncNativeStatusBar } from './utils/nativeBridge';
+import { triggerHapticImpact } from './utils/haptics';
+import { mergeShoppingItems } from './utils/shoppingListUtils';
 
 // Lazy loaded components & modals for code splitting & initial load performance
 const WheelOfFood = lazy(() => import('./components/WheelOfFood'));
@@ -30,6 +34,7 @@ export default function App() {
   });
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(() => !getStorageItem('np_onboarding_done', false));
   const [isCreateRecipeModalOpen, setIsCreateRecipeModalOpen] = useState(false);
   const [editingRecipe, setEditingRecipe] = useState(null);
 
@@ -52,10 +57,14 @@ export default function App() {
       });
   }, []);
 
-  // Selected Ingredients State (Loaded from current user or defaults)
+  // Selected Ingredients State (Loaded from current user, guest storage or defaults)
   const [selectedIngredients, setSelectedIngredients] = useState(() => {
     if (currentUser && currentUser.pantry) {
       return currentUser.pantry;
+    }
+    const guestData = getStorageItem('np_guest_data', null);
+    if (guestData && Array.isArray(guestData.pantry)) {
+      return guestData.pantry;
     }
     return ['yumurta', 'domates', 'biber_yesil', 'sogan', 'aycicek_yagi', 'makarna', 'tuz', 'karabiber'];
   });
@@ -65,7 +74,11 @@ export default function App() {
     if (currentUser && currentUser.favorites) {
       return currentUser.favorites;
     }
-    return ['menemen', 'kremali_mantarli_makarna'];
+    const guestData = getStorageItem('np_guest_data', null);
+    if (guestData && Array.isArray(guestData.favorites)) {
+      return guestData.favorites;
+    }
+    return ['menemen', 'kiymali_makarna'];
   });
 
   // Custom Recipes State (Personal Recipe Book)
@@ -126,6 +139,10 @@ export default function App() {
     if (currentUser && currentUser.shoppingList) {
       return currentUser.shoppingList;
     }
+    const guestData = getStorageItem('np_guest_data', null);
+    if (guestData && Array.isArray(guestData.shoppingList)) {
+      return guestData.shoppingList;
+    }
     return [
       { id: '1', name: '1 kg Süt', completed: false },
       { id: '2', name: 'Kaşar Peyniri', completed: true }
@@ -139,31 +156,67 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     setStorageItem('np_theme', theme);
+    syncNativeStatusBar(theme);
   }, [theme]);
+
+  // Android hardware back button handling in native Capacitor shell
+  useEffect(() => {
+    return registerNativeBackButton(() => {
+      if (selectedRecipe) {
+        setSelectedRecipe(null);
+        return true;
+      }
+      if (isCreateRecipeModalOpen) {
+        setIsCreateRecipeModalOpen(false);
+        setEditingRecipe(null);
+        return true;
+      }
+      if (isAuthModalOpen) {
+        setIsAuthModalOpen(false);
+        return true;
+      }
+      if (activeTab !== 'pantry') {
+        setActiveTab('pantry');
+        return true;
+      }
+      return false;
+    });
+  }, [selectedRecipe, isCreateRecipeModalOpen, isAuthModalOpen, activeTab]);
 
   // Persist custom recipes to storage
   useEffect(() => {
     setStorageItem('np_custom_recipes', customRecipes);
   }, [customRecipes]);
 
-  // Sync changes back to active user's persistent profile
+  // Sync changes back to active user's persistent profile or guest storage
   const syncToActiveUser = (updatedPantry, updatedFavorites, updatedShopping, updatedCustomRecipes) => {
-    if (!currentUser) return;
+    if (currentUser) {
+      const updatedUser = {
+        ...currentUser,
+        pantry: updatedPantry !== undefined ? updatedPantry : selectedIngredients,
+        favorites: updatedFavorites !== undefined ? updatedFavorites : favoriteIds,
+        shoppingList: updatedShopping !== undefined ? updatedShopping : shoppingList,
+        customRecipes: updatedCustomRecipes !== undefined ? updatedCustomRecipes : customRecipes
+      };
 
-    const updatedUser = {
-      ...currentUser,
-      pantry: updatedPantry !== undefined ? updatedPantry : selectedIngredients,
-      favorites: updatedFavorites !== undefined ? updatedFavorites : favoriteIds,
-      shoppingList: updatedShopping !== undefined ? updatedShopping : shoppingList,
-      customRecipes: updatedCustomRecipes !== undefined ? updatedCustomRecipes : customRecipes
-    };
-
-    setStoredCurrentUser(updatedUser);
-    
-    // Also update in all users array
-    const allUsers = getStoredUsers();
-    const updatedUsers = allUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
-    saveStoredUsers(updatedUsers);
+      setStoredCurrentUser(updatedUser);
+      
+      // Also update in all users array
+      const allUsers = getStoredUsers();
+      const updatedUsers = allUsers.map(u => u.id === updatedUser.id ? updatedUser : u);
+      saveStoredUsers(updatedUsers);
+    } else {
+      // Misafir Modu: Yerel depolamaya kaydet
+      const currentGuest = getStorageItem('np_guest_data', {}) || {};
+      const updatedGuest = {
+        ...currentGuest,
+        pantry: updatedPantry !== undefined ? updatedPantry : selectedIngredients,
+        favorites: updatedFavorites !== undefined ? updatedFavorites : favoriteIds,
+        shoppingList: updatedShopping !== undefined ? updatedShopping : shoppingList,
+        customRecipes: updatedCustomRecipes !== undefined ? updatedCustomRecipes : customRecipes
+      };
+      setStorageItem('np_guest_data', updatedGuest);
+    }
   };
 
   const toggleTheme = () => {
@@ -185,6 +238,14 @@ export default function App() {
   const handleUserLogout = () => {
     setCurrentUser(null);
     setStoredCurrentUser(null);
+    // Misafir verilerine geri dön
+    const guestData = getStorageItem('np_guest_data', null);
+    setSelectedIngredients(guestData?.pantry || ['yumurta', 'domates', 'biber_yesil', 'sogan', 'aycicek_yagi', 'makarna', 'tuz', 'karabiber']);
+    setFavoriteIds(guestData?.favorites || ['menemen', 'kremali_mantarli_makarna']);
+    setShoppingList(guestData?.shoppingList || [
+      { id: '1', name: '1 kg Süt', completed: false },
+      { id: '2', name: 'Kaşar Peyniri', completed: true }
+    ]);
   };
 
   // Pantry Handlers
@@ -199,11 +260,6 @@ export default function App() {
   const clearIngredients = () => {
     setSelectedIngredients([]);
     syncToActiveUser([], undefined, undefined, undefined);
-  };
-
-  const applyPreset = (presetIds) => {
-    setSelectedIngredients(presetIds);
-    syncToActiveUser(presetIds, undefined, undefined, undefined);
   };
 
   // Favorite Handlers
@@ -253,30 +309,23 @@ export default function App() {
 
   // Shopping List Handlers
   const addShoppingItem = (name) => {
-    const newItem = {
-      id: 'shop-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
-      name,
-      completed: false
-    };
-    const next = [newItem, ...shoppingList];
-    setShoppingList(next);
-    syncToActiveUser(undefined, undefined, next, undefined);
+    const { list } = mergeShoppingItems(shoppingList, [{ name }]);
+    setShoppingList(list);
+    syncToActiveUser(undefined, undefined, list, undefined);
   };
 
   const addMissingIngredientsToShopping = (missingItems) => {
-    const newItems = missingItems.map(item => {
+    const incoming = missingItems.map(item => {
       const found = INGREDIENTS.find(i => i.id === item.id);
       return {
-        id: 'shop-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
-        name: `${found ? found.name : item.id} (${item.amount || 'Yeteri kadar'})`,
-        completed: false
+        name: `${found ? found.name : item.id} (${item.amount || 'Yeteri kadar'})`
       };
     });
 
-    const next = [...newItems, ...shoppingList];
-    setShoppingList(next);
-    syncToActiveUser(undefined, undefined, next, undefined);
-    alert(`${newItems.length} eksik malzeme pazar listenize eklendi! 🛒`);
+    const { list } = mergeShoppingItems(shoppingList, incoming);
+    setShoppingList(list);
+    syncToActiveUser(undefined, undefined, list, undefined);
+    alert(`${incoming.length} eksik malzeme pazar listenize işlendi! 🛒`);
   };
 
   const toggleShoppingItem = (id) => {
@@ -339,9 +388,11 @@ export default function App() {
             selectedIngredients={selectedIngredients}
             toggleIngredient={toggleIngredient}
             clearIngredients={clearIngredients}
-            applyPreset={applyPreset}
             cookableCount={cookableRecipes.length}
+            cookableRecipes={cookableRecipes}
+            onSelectRecipe={(recipe) => setSelectedRecipe(recipe)}
             onViewRecipes={() => setActiveTab('recipes')}
+            onOpenWheel={() => setActiveTab('wheel')}
           />
         )}
 
@@ -397,7 +448,10 @@ export default function App() {
       {/* Mobile Bottom Navigation Bar */}
       <BottomNav
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => {
+          triggerHapticImpact();
+          setActiveTab(tab);
+        }}
         pantryCount={selectedIngredients.length}
         shoppingCount={shoppingList.filter(i => !i.completed).length}
       />
@@ -419,16 +473,19 @@ export default function App() {
 
       {/* Create / Edit Custom Recipe Modal (Lazy Loaded) */}
       <Suspense fallback={null}>
-        <CreateRecipeModal
-          isOpen={isCreateRecipeModalOpen}
-          onClose={() => {
-            setIsCreateRecipeModalOpen(false);
-            setEditingRecipe(null);
-          }}
-          onSaveRecipe={handleSaveCustomRecipe}
-          initialRecipe={editingRecipe}
-          currentUser={currentUser}
-        />
+        {isCreateRecipeModalOpen && (
+          <CreateRecipeModal
+            key={editingRecipe?.id || 'new-recipe'}
+            isOpen={isCreateRecipeModalOpen}
+            onClose={() => {
+              setIsCreateRecipeModalOpen(false);
+              setEditingRecipe(null);
+            }}
+            onSaveRecipe={handleSaveCustomRecipe}
+            initialRecipe={editingRecipe}
+            currentUser={currentUser}
+          />
+        )}
       </Suspense>
 
       {/* User Login & Profile Modal */}
@@ -437,10 +494,25 @@ export default function App() {
           currentUser={currentUser}
           onLogin={handleUserLogin}
           onLogout={handleUserLogout}
+          onUpdateUser={(updated) => setCurrentUser(updated)}
           onClose={() => setIsAuthModalOpen(false)}
           pantryCount={selectedIngredients.length}
           favoritesCount={favoriteIds.length}
           shoppingCount={shoppingList.filter(i => !i.completed).length}
+          currentPantry={selectedIngredients}
+          currentFavorites={favoriteIds}
+          currentShoppingList={shoppingList}
+          currentCustomRecipes={customRecipes}
+        />
+      )}
+
+      {/* First-launch Onboarding Guide */}
+      {showOnboarding && (
+        <OnboardingModal
+          onFinish={() => {
+            setStorageItem('np_onboarding_done', true);
+            setShowOnboarding(false);
+          }}
         />
       )}
 

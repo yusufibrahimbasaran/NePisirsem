@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   X, 
   Plus, 
@@ -22,7 +22,7 @@ export default function CreateRecipeModal({
   const isEditing = Boolean(initialRecipe);
 
   const [title, setTitle] = useState(initialRecipe?.title || '');
-  const [category, setCategory] = useState(initialRecipe?.category || 'Ana Yemekler');
+  const [category, setCategory] = useState(initialRecipe?.category || 'Etli ve Tavuklu Ana Yemekler');
   const [cuisine, setCuisine] = useState(initialRecipe?.cuisine || 'Ev Yapımı / Anne Mutfağı');
   const [prepTime, setPrepTime] = useState(initialRecipe?.prepTime || 15);
   const [cookTime, setCookTime] = useState(initialRecipe?.cookTime || 20);
@@ -65,48 +65,18 @@ export default function CreateRecipeModal({
 
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (initialRecipe) {
-      setTitle(initialRecipe.title || '');
-      setCategory(initialRecipe.category || 'Ana Yemekler');
-      setCuisine(initialRecipe.cuisine || 'Ev Yapımı / Anne Mutfağı');
-      setPrepTime(initialRecipe.prepTime || 15);
-      setCookTime(initialRecipe.cookTime || 20);
-      setServings(initialRecipe.servings || 4);
-      setDifficulty(initialRecipe.difficulty || 'Kolay');
-      setCalories(initialRecipe.calories || 320);
-      setImageEmoji(initialRecipe.imageEmoji || '🍲');
-      setDescription(initialRecipe.description || '');
-      setTips(initialRecipe.tips || '');
-      setRequiredIngredients(initialRecipe.requiredIngredients || [
-        { id: 'sogan', amount: '1 adet' },
-        { id: 'zeytinyagi', amount: '2 yemek kaşığı' }
-      ]);
-      setOptionalIngredients(initialRecipe.optionalIngredients || []);
-      setSpices(initialRecipe.spices || [
-        { id: 'tuz', amount: '1 tatlı kaşığı' },
-        { id: 'karabiber', amount: '1 çay kaşığı' }
-      ]);
-      setInstructions(initialRecipe.instructions || [
-        'Malzemeleri yıkayıp doğrayarak hazırlayın.',
-        'Tencere veya tavada pişirme aşamalarını sırayla uygulayın.',
-        'Sıcak olarak servis yapın.'
-      ]);
-      setError('');
-    }
-  }, [initialRecipe]);
-
   const emojiOptions = ['🍲', '🍳', '🥩', '🍗', '🐟', '🍝', '🍚', '🥗', '🍕', '🥟', '🥦', '🥕', '🍆', '🍮', '🥞', '🥣', '🥪', '🌯', '🧁', '✨'];
 
   const categories = [
-    'Pratik & Kahvaltı',
-    'Ana Yemekler',
     'Çorbalar',
-    'Makarna & Hamur',
-    'Pilav & Yan Lezzet',
-    'Zeytinyağlı & Sebze',
-    'Salata & Meze',
-    'Tatlı & İkram'
+    'Etli ve Tavuklu Ana Yemekler',
+    'Sebze ve Zeytinyağlı Yemekler',
+    'Dolmalar, Sarmalar, Kebaplar ve Köfteler',
+    'Hamur İşleri ve Börekler',
+    'Pilavlar ve Makarna Yemekleri',
+    'Kahvaltılıklar',
+    'Tatlılar',
+    'Salatalar ve Mezeler'
   ];
 
   // Required Ingredient Handlers
