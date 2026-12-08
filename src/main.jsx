@@ -22,32 +22,40 @@ async function bootstrapApp() {
 
 bootstrapApp();
 
-// Register PWA Service Worker & listen for updates (skip inside native Capacitor shell)
-if (!isNativePlatform() && 'serviceWorker' in navigator && (import.meta.env.PROD || window.location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').then(
-      (registration) => {
-        // If an updated worker is already waiting, prompt immediately
-        if (registration.waiting) {
-          window.dispatchEvent(new CustomEvent('sw-update-available', { detail: registration }));
-        }
-
-        // Listen for new workers being installed
-        registration.addEventListener('updatefound', () => {
-          const installingWorker = registration.installing;
-          if (installingWorker) {
-            installingWorker.addEventListener('statechange', () => {
-              if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                // New content is available and ready
-                window.dispatchEvent(new CustomEvent('sw-update-available', { detail: registration }));
-              }
-            });
+// Register PWA Service Worker only in production; in dev mode unregister stale workers & clear caches
+if (!isNativePlatform() && 'serviceWorker' in navigator) {
+  if (import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').then(
+        (registration) => {
+          if (registration.waiting) {
+            window.dispatchEvent(new CustomEvent('sw-update-available', { detail: registration }));
           }
-        });
-      },
-      (err) => {
-        console.warn('PWA ServiceWorker registration failed:', err);
-      }
-    );
-  });
+
+          registration.addEventListener('updatefound', () => {
+            const installingWorker = registration.installing;
+            if (installingWorker) {
+              installingWorker.addEventListener('statechange', () => {
+                if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  window.dispatchEvent(new CustomEvent('sw-update-available', { detail: registration }));
+                }
+              });
+            }
+          });
+        },
+        (err) => {
+          console.warn('PWA ServiceWorker registration failed:', err);
+        }
+      );
+    });
+  } else {
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((reg) => reg.unregister());
+    }).catch(() => {});
+    if ('caches' in window) {
+      caches.keys().then((keys) => {
+        keys.forEach((key) => caches.delete(key));
+      }).catch(() => {});
+    }
+  }
 }

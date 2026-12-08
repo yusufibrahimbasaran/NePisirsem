@@ -42,6 +42,7 @@ export default function RecipeDetailModal({
 }) {
   const [activeTab, setActiveTab] = useState('ingredients'); // 'ingredients' or 'steps'
   const [completedSteps, setCompletedSteps] = useState([]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   
   // Dynamic Portion / Servings State
   const baseServings = recipe.servings || 2;
@@ -248,14 +249,9 @@ export default function RecipeDetailModal({
                     <Edit3 size={13} /> Düzenle
                   </button>
                 )}
-                {onDeleteCustomRecipe && (
+                {onDeleteCustomRecipe && !confirmDelete && (
                   <button
-                    onClick={() => {
-                      if (window.confirm(`"${recipe.title}" tarifini defterinizden silmek istediğinize emin misiniz?`)) {
-                        onDeleteCustomRecipe(recipe.id);
-                        onClose();
-                      }
-                    }}
+                    onClick={() => setConfirmDelete(true)}
                     style={{
                       background: 'rgba(239, 68, 68, 0.4)',
                       border: 'none',
@@ -272,6 +268,43 @@ export default function RecipeDetailModal({
                   >
                     <Trash2 size={13} /> Sil
                   </button>
+                )}
+                {onDeleteCustomRecipe && confirmDelete && (
+                  <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
+                    <button
+                      onClick={() => {
+                        onDeleteCustomRecipe(recipe.id);
+                        onClose();
+                      }}
+                      style={{
+                        background: '#dc2626',
+                        border: 'none',
+                        color: 'white',
+                        padding: '5px 10px',
+                        borderRadius: 'var(--radius-sm)',
+                        fontSize: '0.78rem',
+                        fontWeight: 800,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Evet, Sil
+                    </button>
+                    <button
+                      onClick={() => setConfirmDelete(false)}
+                      style={{
+                        background: 'rgba(255,255,255,0.25)',
+                        border: 'none',
+                        color: 'white',
+                        padding: '5px 8px',
+                        borderRadius: 'var(--radius-sm)',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      İptal
+                    </button>
+                  </div>
                 )}
               </div>
             )}

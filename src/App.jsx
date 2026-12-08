@@ -37,6 +37,14 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = useState(() => !getStorageItem('np_onboarding_done', false));
   const [isCreateRecipeModalOpen, setIsCreateRecipeModalOpen] = useState(false);
   const [editingRecipe, setEditingRecipe] = useState(null);
+  const [toastMessage, setToastMessage] = useState('');
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? '' : prev));
+    }, 2800);
+  };
 
   // Active Tab: 'pantry', 'recipes', 'wheel', 'chef', 'shopping'
   const [activeTab, setActiveTab] = useState('pantry');
@@ -94,7 +102,7 @@ export default function App() {
       {
         id: 'custom-anne-kofte',
         title: 'Annemin Özel Baharatlı Köftesi',
-        category: 'Ana Yemekler',
+        category: 'Etli ve Tavuklu Ana Yemekler',
         cuisine: 'Anne Mutfağı',
         prepTime: 15,
         cookTime: 20,
@@ -183,10 +191,12 @@ export default function App() {
     });
   }, [selectedRecipe, isCreateRecipeModalOpen, isAuthModalOpen, activeTab]);
 
-  // Persist custom recipes to storage
+  // Persist guest custom recipes only when not logged in
   useEffect(() => {
-    setStorageItem('np_custom_recipes', customRecipes);
-  }, [customRecipes]);
+    if (!currentUser) {
+      setStorageItem('np_custom_recipes', customRecipes);
+    }
+  }, [customRecipes, currentUser]);
 
   // Sync changes back to active user's persistent profile or guest storage
   const syncToActiveUser = (updatedPantry, updatedFavorites, updatedShopping, updatedCustomRecipes) => {
@@ -325,7 +335,7 @@ export default function App() {
     const { list } = mergeShoppingItems(shoppingList, incoming);
     setShoppingList(list);
     syncToActiveUser(undefined, undefined, list, undefined);
-    alert(`${incoming.length} eksik malzeme pazar listenize işlendi! 🛒`);
+    showToast(`${incoming.length} eksik malzeme pazar listenize işlendi! 🛒`);
   };
 
   const toggleShoppingItem = (id) => {
@@ -518,6 +528,34 @@ export default function App() {
 
       {/* PWA Update Notification Banner */}
       <UpdateNotification />
+
+      {/* Mobile-friendly Toast Notification */}
+      {toastMessage && (
+        <div
+          role="status"
+          style={{
+            position: 'fixed',
+            bottom: '92px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 1300,
+            background: 'var(--text-primary)',
+            color: 'var(--bg-primary)',
+            padding: '0.68rem 1.15rem',
+            borderRadius: 'var(--radius-full)',
+            fontSize: '0.84rem',
+            fontWeight: 700,
+            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.25)',
+            whiteSpace: 'nowrap',
+            maxWidth: '90vw',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            animation: 'slideUp 0.2s ease'
+          }}
+        >
+          {toastMessage}
+        </div>
+      )}
     </div>
   );
 }

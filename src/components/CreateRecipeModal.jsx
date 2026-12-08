@@ -10,7 +10,7 @@ import {
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
-import { INGREDIENTS } from '../data/ingredientsData';
+import { INGREDIENTS, INGREDIENT_CATEGORIES } from '../data/ingredientsData';
 
 export default function CreateRecipeModal({ 
   isOpen, 
@@ -525,11 +525,16 @@ export default function CreateRecipeModal({
                       padding: '0.5rem',
                       borderRadius: 'var(--radius-sm)',
                       border: '1px solid var(--border-color)',
-                      background: 'var(--bg-tertiary)'
+                      background: 'var(--bg-tertiary)',
+                      color: 'var(--text-primary)'
                     }}
                   >
-                    {INGREDIENTS.map(i => (
-                      <option key={i.id} value={i.id}>{i.icon} {i.name}</option>
+                    {INGREDIENT_CATEGORIES.filter(c => c.id !== 'all').map(cat => (
+                      <optgroup key={cat.id} label={cat.name}>
+                        {INGREDIENTS.filter(i => i.category === cat.id).map(i => (
+                          <option key={i.id} value={i.id}>{i.icon} {i.name}</option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
 
