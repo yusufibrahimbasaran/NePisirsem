@@ -1,59 +1,42 @@
-# 🍳 Ne Pişirsem? - Akıllı Dolap & Mutfak Asistanı
+# 🍳 Ne Pişirsem? - Akıllı Dolap, Tarif & Mobil Mutfak Asistanı
 
 [![React 19](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
+[![Capacitor](https://img.shields.io/badge/Capacitor-Android-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
 [![Vitest](https://img.shields.io/badge/Vitest-5.0-FCC72B?logo=vitest&logoColor=black)](https://vitest.dev/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Ready-FF5722?logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg)](LICENSE)
 
-> Evdeki malzemelerle "Bugün ne pişirsem?" derdine son veren, ev hanımları, öğrenciler ve yoğun çalışanlar için tasarlanmış modern, sade, hızlı ve çevrimdışı çalışan akıllı mutfak asistanı.
-
----
-
-## 📸 Ekran Görüntüleri
-
-| 🧊 Akıllı Dolap & Kiler | 🎯 Eşleşen Tarifler Listesi | 🍲 Detay & Dinamik Porsiyon |
-| :---: | :---: | :---: |
-| ![Akıllı Dolap](https://images.unsplash.com/photo-1584990347449-399a9a30faef?w=600&auto=format&fit=crop&q=80) | ![Tarifler](https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80) | ![Tarif Detay](https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&auto=format&fit=crop&q=80) |
-| *139 malzeme ile tek tıkla dolap seçimi* | *%100 yapılabilir ve 1-2 eksikli yemekler* | *Porsiyona göre anlık gramaj & makro hesabı* |
-
-| 🎡 Günün Şanslı Çarkı | 🛒 Pazar & Alışveriş Listesi | 👤 Profil & Persona Yönetimi |
-| :---: | :---: | :---: |
-| ![Yemek Çarkı](https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600&auto=format&fit=crop&q=80) | ![Market Listesi](https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=600&auto=format&fit=crop&q=80) | ![Profil Yönetimi](https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=600&auto=format&fit=crop&q=80) |
-| *Kararsız kalınca eğlenceli kura* | *Eksikleri tek tıkla WhatsApp ile paylaş* | *Ev Hanımı & Öğrenci profil izolasyonu* |
-
-*(Not: Kendi ekran görüntülerinizi eklemek için proje kökündeki `public/screenshots/` klasörüne görsel ekleyip yolları güncelleyebilirsiniz).*
+> Evdeki malzemelerle "Bugün ne pişirsem?" derdine son veren; **300 özgün Türk mutfağı tarifi**, **331 malzeme**, çevrimdışı çalışan **PWA** ve **Capacitor Android** mobil uygulama desteğiyle tasarlanmış akıllı mutfak asistanı.
 
 ---
 
 ## ✨ Öne Çıkan Özellikler
 
 1. 🧊 **Akıllı Dolap & Kiler (`PantrySection`):**
-   - 8 reyon altında gruplanmış **139 temel gıda ve baharat**.
-   - Hızlı arama, kategori filtreleri ve tek dokunuşla malzeme seçimi.
-2. 🎯 **Akıllı Eşleşme Motoru (`recipeMatcher.js`):**
-   - 🟢 **%100 Yapılabilir:** Dolaptaki malzemelerle hemen pişirilebilecek yemekler.
-   - 🟡 **1-2 Eksik Malzemeli:** Dolaba en yakın tarifler ve eksik malzemelerin sarı rozetle listelenmesi.
-   - Eksik malzemeleri tek tıkla alışveriş listesine aktarma imkanı.
+   - 13 kategori altında gruplanmış **331 gıda, sebze, et, süt ürünü, bakliyat ve baharat**.
+   - Vektör ikonlu kompakt malzeme hapları, anlık Türkçe arama ve seçili malzemeler için ana sayfada doğrudan **"Hemen Pişirebileceklerin"** yatay karuseli.
+2. 🎯 **Eşdeğerlik Destekli Eşleşme Motoru (`recipeMatcher.js`):**
+   - Dolapta türev malzeme seçildiğinde (örn. `Tam Yağlı Süt`, `Baldo Pirinç`, `Ev Yoğurdu`, `Tam Buğday Unu`) tariflerdeki ana malzemeyle (`Süt`, `Pirinç`, `Yoğurt`, `Un`) otomatik tam eşleşme sağlar.
+   - 🟢 **Tam Eşleşme**, 🟡 **1-2 Eksik Malzemeli** filtreleri ve Türkçe malzeme adıyla arama desteği.
 3. ⚖️ **Dinamik Porsiyon Ölçekleyici (`portionScaler.js`):**
-   - Kişi sayısı artırıldığında veya azaltıldığında adet, kaşık, bardak ve gramaj değerleri anlık oranlanır (örn: 500g kıyma 2 katına çıkınca otomatik "1 kg kıyma" olur, 1 çay kaşığı yarıya inince "Yarım (1/2) çay kaşığı" olur).
-4. 🥗 **Besin Değerleri ve Alerjen Koruması (`nutritionCalculator.js`):**
-   - Kişi sayısına göre ölçeklenen kalori, protein, karbonhidrat ve lif makroları.
-   - Gluten, süt/laktoz, yumurta, kuruyemiş, deniz ürünü alerjen tespiti ve kullanıcı diyet kısıtlarıyla eşleşmeyen yemeklerde anında uyarı.
-5. 🎡 **Günün Şanslı Yemeği - Çarkıfelek (`WheelOfFood`):**
-   - Kararsız kalındığında eğlenceli çark çevirme deneyimi ve `canvas-confetti` kutlaması.
-6. 🛒 **Pazar & Market Listesi (`ShoppingListSection`):**
-   - Eksik malzemeleri tek tıkla listeye ekleme, tamamlananları işaretleme ve WhatsApp/SMS formatında paylaşım.
-7. 👥 **Yerel Profil & Persona Yönetimi (`authManager.js`):**
-   - Tek cihazda birden fazla aile bireyi (Ev Hanımı, Öğrenci) için profil bazlı dolap ve favori izolasyonu.
-   - > ⚠️ **Mimari Not:** Bu sistem bir sunucu/backend kimlik doğrulama (JWT/OAuth) altyapısı değil, aynı cihazı paylaşan aile fertleri için istemci taraflı (Local-First) bir **profil ayırma ve persona yönetimi** çözümüdür.
-8. ⚡ **Performans & Kod Bölümleme (Code Splitting & Lazy Loading):**
-   - 97 tariflik büyük veri seti (`recipesData.js`), yemek çarkı ve özel tarif modalı dinamik `React.lazy` ve `import()` ile bölünmüştür.
-   - İlk sayfa yükleme JS boyutu 498 kB'den **98 kB gzip'e** düşürülmüştür.
-9. 📱 **Tam Kapsamlı PWA & Akıllı Güncelleme:**
-   - Standalone mobil uygulama deneyimi (iOS & Android).
-   - Çevrimdışı önbellek desteği (`sw.js`).
-   - Yeni bir sürüm deploy edildiğinde kullanıcıyı rahatsız etmeden beliren **"Yeni Sürüm Hazır - Güncelle"** bildirimi.
+   - Kişi sayısı değiştiğinde adet, kaşık, bardak ve gramaj değerleri anlık oranlanır.
+4. 🥗 **Besin Değerleri & Alerjen Koruması (`nutritionCalculator.js`):**
+   - Kişi sayısına göre ölçeklenen kalori, protein, karbonhidrat, yağ ve lif değerleri + renkli makro dağılım çubuğu.
+   - Gluten, süt/laktoz, yumurta, kuruyemiş, susam ve deniz ürünü alerjen tespiti; kullanıcı profilindeki diyet tercihleriyle (`Vejetaryen`, `Vegan`, `Glutensiz`, `Laktozsuz`) çakışma uyarısı.
+5. 👨‍🍳 **Kategori Bazlı Akıllı Şef Asistanı (`aiChefAssistant.js`):**
+   - Seçilen malzemelerin türüne göre tatlı/meyve, deniz ürünü, kahvaltılık, bakliyat veya et/sebze tavası kurgusu üretir.
+6. 🎡 **Günün Şanslı Yemeği - Çarkıfelek (`WheelOfFood`):**
+   - Kararsız kalındığında haptics (titreşim) ve konfeti efektli çark çevirme deneyimi.
+7. 🛒 **Akıllı Pazar Listesi (`ShoppingListSection` & `shoppingListUtils.js`):**
+   - Aynı ürün eklendiğinde tekrar satır açmak yerine aynı birimdeki miktarları toplar (`2 adet + 3 adet = 5 adet`), farklı birimleri tek satırda birleştirir.
+   - Native paylaşım (`@capacitor/share`) ve WhatsApp doğrudan paylaşım desteği.
+8. 🔐 **Misafir Modu & Şifreli Yerel Profil (`authManager.js`):**
+   - Varsayılan olarak hesapsız (Misafir Modu) başlar.
+   - Web Crypto API (SHA-256) ile şifreli kayıt/giriş, profil & diyet tercihi düzenleme, şifre değiştirme ve mağaza uyumlu **Hesabımı Sil** akışı.
+9. 📱 **Native Android (Capacitor) & PWA Desteği:**
+   - Android geri tuşu yönetimi (`@capacitor/app`), tema uyumlu status bar (`@capacitor/status-bar`), splash screen (`@capacitor/splash-screen`), haptics (`@capacitor/haptics`), kalıcı yerel depolama (`@capacitor/preferences`) ve native paylaşım (`@capacitor/share`).
+   - GitHub Actions üzerinden otomatik Debug APK derlemesi (`.github/workflows/android-apk.yml`).
 
 ---
 
@@ -61,60 +44,71 @@
 
 ```text
 nepisirsem-app/
-├── public/                     # Statik varlıklar & PWA dosyaları
-│   ├── favicon.svg             # Modern vektör logo
-│   ├── icons.svg               # SVG ikon seti
-│   ├── manifest.json           # PWA manifest yapılandırması
-│   └── sw.js                   # Service Worker (Çevrimdışı önbellek & güncelleme)
-├── scripts/                    # Bakım ve doğrulama araçları
-│   └── validateData.js         # 97 tarif & 139 malzeme bütünlük doğrulayıcı
+├── .github/workflows/
+│   └── android-apk.yml           # Otomatik Android Debug APK derleme workflow'u
+├── android/                      # Capacitor Android native projesi
+├── public/                       # Statik varlıklar, ikonlar & PWA dosyaları
+│   ├── manifest.json             # PWA manifest yapılandırması
+│   └── sw.js                     # Production Service Worker (çevrimdışı önbellek)
+├── scripts/
+│   └── validateData.js           # 300 tarif & 331 malzeme bütünlük doğrulayıcı
 ├── src/
-│   ├── assets/                 # Proje içi görseller ve stiller
-│   ├── components/             # React UI Bileşenleri
-│   │   ├── AuthModal.jsx             # Profil geçişi ve persona modalı
-│   │   ├── BottomNav.jsx             # Mobil alt gezinti çubuğu
-│   │   ├── ChefAssistant.jsx         # Kural tabanlı mutfak tavsiye asistanı
-│   │   ├── CreateRecipeModal.jsx     # Özel tarif oluşturma/düzenleme (Lazy)
-│   │   ├── Header.jsx                # Üst başlık, logo, tema ve profil butonu
-│   │   ├── InstallAppBanner.jsx      # Mobil PWA yükleme bildirimi
-│   │   ├── PantrySection.jsx         # Dolap & kiler malzeme paneli
-│   │   ├── RecipeCard.jsx            # Tarif kartı ve eşleşme rozeti
-│   │   ├── RecipeDetailModal.jsx     # Tarif detayı, porsiyon ve besin analizi
-│   │   ├── RecipeListSection.jsx     # Tarif listeleme, arama ve filtreleme
-│   │   ├── ShoppingListSection.jsx   # Alışveriş listesi ve WhatsApp paylaşımı
-│   │   ├── UpdateNotification.jsx    # "Yeni Sürüm Hazır" PWA güncelleme bildirimi
-│   │   └── WheelOfFood.jsx           # Şanslı yemek çarkı (Lazy)
-│   ├── data/                   # Statik veritabanı
-│   │   ├── ingredientsData.js        # 139 kategori bazlı malzeme
-│   │   └── recipesData.js            # 97 detaylı tarif kataloğu
-│   ├── utils/                  # Yardımcı iş mantığı modülleri
-│   │   ├── __tests__/                # Vitest birim testleri (36 test)
-│   │   ├── aiChefAssistant.js        # Kural tabanlı menü türetici
-│   │   ├── authManager.js            # Persona ve profil yöneticisi
-│   │   ├── nutritionCalculator.js    # Makro, kalori ve alerjen hesaplayıcı
-│   │   ├── portionScaler.js          # Akıllı porsiyon ve ölçü ölçekleyici
-│   │   ├── recipeMatcher.js          # Malzeme eşleşme ve sıralama algoritması
-│   │   ├── storage.js                # Sürümlemeli ve güvenli LocalStorage motoru
-│   │   └── textUtils.js              # Türkçe karakter duyarlı arama fonksiyonları
-│   ├── App.css                 # Bileşen özel stilleri
-│   ├── App.jsx                 # Ana uygulama çatısı ve durum yönetimi
-│   ├── index.css               # Temel tasarım sistemi ve renk paleti (Terracotta & Olive)
-│   └── main.jsx                # React başlangıç noktası & SW kaydı
-├── netlify.toml                # Netlify SPA yönlendirme ve PWA header ayarları
-├── package.json                # Bağımlılıklar ve npm scriptleri
-├── vercel.json                 # Vercel SPA routing ve PWA header ayarları
-└── vite.config.js              # Vite React yapılandırması
+│   ├── components/               # React UI Bileşenleri
+│   │   ├── AuthModal.jsx               # Giriş, kayıt, profil/diyet düzenleme & hesap silme
+│   │   ├── BottomNav.jsx               # Yüzen mobil alt gezinti çubuğu
+│   │   ├── ChefAssistant.jsx           # Akıllı şef tavsiye asistanı
+│   │   ├── CreateRecipeModal.jsx       # 13 kategorili özel tarif oluşturma/düzenleme (Lazy)
+│   │   ├── Header.jsx                  # Üst başlık, logo, tema ve profil butonu
+│   │   ├── IngredientThumb.jsx         # Kategori renkli vektör malzeme ikonu
+│   │   ├── InstallAppBanner.jsx        # Mobil PWA yükleme bildirimi
+│   │   ├── OnboardingModal.jsx         # İlk açılış 3 adımlı karşılama turu
+│   │   ├── PantrySection.jsx           # Dolap malzeme seçici & anlık tarif karuseli
+│   │   ├── RecipeCard.jsx              # Kategori kapaklı tarif kartı
+│   │   ├── RecipeCover.jsx             # Ortak kapak gradyanı & vektör filigranı
+│   │   ├── RecipeDetailModal.jsx       # Tarif detayı, zamanlayıcı, porsiyon & makro barı
+│   │   ├── RecipeListSection.jsx       # 9 kategorili tarif listeleme, arama ve filtreleme
+│   │   ├── ShoppingListSection.jsx     # İlerleme çubuklu pazar listesi & paylaşım
+│   │   ├── UpdateNotification.jsx      # "Yeni Sürüm Hazır" PWA güncelleme bildirimi
+│   │   └── WheelOfFood.jsx             # Şanslı yemek çarkı (Lazy)
+│   ├── data/
+│   │   ├── ingredientsData.js          # 13 kategori, 331 benzersiz malzeme
+│   │   └── recipesData.js              # 9 kategori, 300 detaylı Türk mutfağı tarifi
+│   ├── utils/
+│   │   ├── __tests__/                  # Vitest birim testleri (7 dosya, 57 test)
+│   │   ├── aiChefAssistant.js          # Kategori tabanlı şef öneri motoru
+│   │   ├── authManager.js              # SHA-256 şifreli profil & misafir yöneticisi
+│   │   ├── haptics.js                  # Native titreşim yardımcısı
+│   │   ├── ingredientVisuals.js        # Malzeme ikon & kategori renk eşlemeleri
+│   │   ├── nativeBridge.js             # Android geri tuşu & StatusBar senkronizasyonu
+│   │   ├── nativeShare.js              # Capacitor Share / Web Share / Pano paylaşımı
+│   │   ├── nutritionCalculator.js      # Makro, kalori, diyet ve alerjen motoru
+│   │   ├── platform.js                 # Web / PWA / Native platform algılama
+│   │   ├── portionScaler.js            # Dinamik porsiyon & ölçü ölçekleyici
+│   │   ├── recipeMatcher.js            # Eşdeğerlik destekli eşleşme & arama motoru
+│   │   ├── recipeVisuals.js            # Tarif kategori gradyan eşlemeleri
+│   │   ├── shoppingListUtils.js        # Pazar listesi akıllı miktar birleştirici
+│   │   ├── storage.js                  # LocalStorage + Capacitor Preferences motoru
+│   │   └── textUtils.js                # Türkçe karakter normalizasyonu & arama
+│   ├── App.jsx                   # Ana uygulama çatısı & Toast bildirimleri
+│   ├── index.css                 # Modern mutfak tasarım sistemi
+│   └── main.jsx                  # Native storage hydration, SplashScreen & SW kaydı
+├── capacitor.config.json         # Capacitor uygulama yapılandırması
+├── netlify.toml                  # Netlify SPA yönlendirme ve PWA header ayarları
+├── package.json                  # Bağımlılıklar ve npm scriptleri
+├── vercel.json                   # Vercel SPA routing ve PWA header ayarları
+└── vite.config.js                # Vite React yapılandırması
 ```
 
 ---
 
-## 🚀 Kurulum ve Yerel Çalıştırma
+## 🚀 Kurulum, Test ve Mobil Derleme
 
 ### Gereksinimler
 - Node.js (v18.0 veya üzeri)
-- npm veya pnpm / yarn
+- npm
+- *(Android yerel derleme için opsiyonel)* Android Studio / Android SDK
 
-### Adımlar
+### Komutlar
 
 1. **Bağımlılıkları Yükleyin:**
    ```bash
@@ -125,101 +119,44 @@ nepisirsem-app/
    ```bash
    npm run dev
    ```
-   Tarayıcınızda `http://localhost:5173` adresini açarak uygulamayı test edebilirsiniz.
+   Aynı Wi-Fi'daki telefonunuzdan test etmek için `npx vite --host` kullanabilirsiniz.
 
 3. **Birim Testlerini Çalıştırın (Vitest):**
    ```bash
    npm test
    ```
-   *Eşleşme motoru, porsiyon ölçekleyici, besin hesaplayıcı ve depolama motorunu kapsayan 36 test koşulur.*
+   *7 test dosyasında 57 birim testini çalıştırır.*
 
 4. **Veri Bütünlüğü Doğrulamasını Çalıştırın:**
    ```bash
    npm run validate
    ```
-   *Tariflerdeki 97 yemek ile 139 malzeme arasındaki bağlantıları, eksik alanları ve alerjen tutarlılığını denetler.*
+   *300 tarif ile 331 malzeme arasındaki tüm bağlantıları, yinelenen ID'leri ve alerjen tutarlılığını denetler.*
 
-5. **Kod Standartları ve Linter Kontrolü (Oxlint):**
+5. **Linter Kontrolü (Oxlint):**
    ```bash
    npm run lint
    ```
 
-6. **Üretim Derlemesi (Build):**
+6. **Web Build & Capacitor Android Senkronizasyonu:**
    ```bash
-   npm run build
+   npm run mobile:sync
    ```
-   Derleme çıktıları `dist/` klasörüne üretilir.
-
-7. **Derlemeyi Yerel Olarak Önizleyin:**
+   Android Studio'da projeyi açmak için:
    ```bash
-   npm run preview
+   npm run mobile:android
    ```
 
----
-
-## 🌐 Canlıya Alma (Deploy) Talimatları
-
-Proje Vercel ve Netlify için optimize edilmiş yapılandırma dosyalarıyla (`vercel.json` ve `netlify.toml`) birlikte gelir.
-
-### 1. Vercel ile Canlıya Alma (Önerilen)
-
-#### Yöntem A: Vercel Dashboard (En Kolay)
-1. Kodlarınızı GitHub / GitLab / Bitbucket reponuza gönderin:
-   ```bash
-   git add .
-   git commit -m "feat: Ne Pisirsem v0.9.0 Production Ready"
-   git push origin main
-   ```
-2. [vercel.com](https://vercel.com) adresine giriş yapıp **"Add New Project"** butonuna tıklayın.
-3. GitHub reponuzu seçin:
-   - **Framework Preset:** `Vite`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-4. **"Deploy"** butonuna tıklayın. 1 dakika içinde uygulamanız dünya çapında CDN üzerinde canlıya alınır.
-
-#### Yöntem B: Vercel CLI
-```bash
-npm i -g vercel
-vercel
-# Üretime göndermek için:
-vercel --prod
-```
+7. **GitHub Actions ile Buluttan APK Alma:**
+   `main` dalına her push sonrasında **Actions → Build Android APK** iş akışı otomatik çalışır ve indirilebilir `nepisirsem-debug-apk` dosyasını üretir.
 
 ---
 
-### 2. Netlify ile Canlıya Alma
+## 🌐 Canlıya Alma (Web Deploy)
 
-#### Yöntem A: Netlify Dashboard
-1. [netlify.com](https://app.netlify.com) adresine gidin.
-2. **"Add new site" > "Import an existing project"** adımlarını izleyin.
-3. Reponuzu bağlayın. `netlify.toml` dosyası build komutunu (`npm run build`), yayın dizinini (`dist`) ve PWA header'larını otomatik algılayacaktır.
-4. **"Deploy Site"** butonuna basın.
-
-#### Yöntem B: Netlify CLI
-```bash
-npm i -g netlify-cli
-netlify deploy --build --prod
-```
-
----
-
-## 📈 Performans ve Kalite Metrikleri
-
-- **İlk Yükleme Boyutu:** ~98.6 kB (Gzip)
-- **Lazy Loaded Modüller:** Yemek Çarkı, Özel Tarif Modalı ve 97 adetlik Tarif Kataloğu
-- **Derleme Süresi:** ~0.65 saniye (Vite 8)
-- **Test Kapsamı:** %100 iş mantığı yardımcı modülleri (36 test)
-- **Linter Hata Sayısı:** 0
-
----
-
-## 🗺️ Gelecek Planları & Yol Haritası (Roadmap)
-
-- [ ] **Gerçek LLM Entegrasyonu (Google Gemini API):** Şef asistanını kural tabanlı yapıdan çıkarıp kullanıcının sıra dışı malzeme kombinasyonları için yaratıcı şef tarifleri üreten üretken yapay zeka modeline bağlamak.
-- [ ] **Sesli Mutfak Asistanı & Zamanlayıcı:** Pişirme esnasında eller kirliyken adımları sesle okuma ve fırın/tencere için dahili sesli kronometre.
-- [ ] **Fiş / Fatura Tarama (OCR):** Market fişinin fotoğrafını çekerek dolaptaki malzemeleri otomatik doldurma.
-- [ ] **Topluluk Tarifleri & Sosyal Paylaşım:** Kullanıcıların kendi oluşturdukları özel aile tariflerini toplulukla paylaşabilmesi ve oylama sistemi.
-- [ ] **Haftalık Menü & İsraf Önleme Takvimi:** Dolaptaki son kullanma tarihine yaklaşan ürünleri önceliklendirerek 7 günlük akşam yemeği planlayıcı.
+Proje **Vercel** (`vercel.json`) ve **Netlify** (`netlify.toml`) için hazır SPA yönlendirme ve PWA header ayarlarıyla birlikte gelir:
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
 
 ---
 
